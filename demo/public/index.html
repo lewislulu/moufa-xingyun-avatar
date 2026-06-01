@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔珐星云 · Agent 实时具身驱动 Demo</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+  <div class="app">
+    <!-- 顶栏：品牌 + 形象切换 -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Agent <span class="grad">+</span> 魔珐星云</h1>
+        <p class="sub">用户提问 → Agent 处理 → 数字人实时表达</p>
+      </div>
+      <div class="switch">
+        <span class="switch-label">切换形象</span>
+        <div class="persona-bar" id="personaBar"><!-- 由 app.js 注入 --></div>
+      </div>
+    </header>
+
+    <!-- 主体：左舞台 + 右面板 -->
+    <main class="layout">
+      <section class="stage-col">
+        <div class="avatar-box" id="avatarBox">
+          <div id="sdk"></div>
+          <!-- stub 占位层（无凭证时显示，真机模式自动隐藏） -->
+          <div id="stub" class="stub" hidden>
+            <div class="stub-orb" data-state="idle"><span class="orb-emoji" id="orbEmoji">🤖</span></div>
+            <div class="stub-state" id="stubState">idle</div>
+            <div class="stub-caption" id="stubCaption">数字人待机中…</div>
+            <div class="stub-tag">stub 占位 · 未配 appId/appSecret</div>
+          </div>
+          <div class="badge" id="badge">state: idle</div>
+          <div class="persona-name" id="personaName"></div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="card">
+          <div class="row">
+            <input id="question" placeholder="问数字人一个问题" />
+            <button id="send">发送</button>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="streamMode" checked />
+            流式输出（边生成边说，更像真实产品）
+          </label>
+          <div class="presets">
+            <span>快捷提问</span>
+            <button class="preset">办身份证需要带什么材料？</button>
+            <button class="preset">展厅有哪些展区？</button>
+            <button class="preset">介绍一下你自己</button>
+          </div>
+        </div>
+        <div class="log" id="log"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 粒子背景 -->
+  <script>
+  (function(){
+    const c=document.getElementById('fx'),x=c.getContext('2d');let w,h,pts;
+    function rs(){w=c.width=innerWidth;h=c.height=innerHeight;
+      pts=Array.from({length:Math.min(80,Math.floor(w*h/24000))},()=>({
+        x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4}));}
+    rs();addEventListener('resize',rs);
+    (function loop(){x.clearRect(0,0,w,h);
+      for(const p of pts){p.x+=p.vx;p.y+=p.vy;
+        if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+        x.beginPath();x.arc(p.x,p.y,2,0,7);x.fillStyle='rgba(120,110,240,.40)';x.fill();}
+      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+        const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<120){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);
+          x.strokeStyle='rgba(120,110,240,'+(.10*(1-d/120))+')';x.stroke();}}
+      requestAnimationFrame(loop);})();
+  })();
+  </script>
+
+  <!-- 注入 appId/appSecret/网关/SDK地址/形象列表 -->
+  <script src="/config.js?v=7"></script>
+  <script type="module" src="app.js?v=7"></script>
+</body>
+</html>

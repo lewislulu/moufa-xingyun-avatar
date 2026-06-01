@@ -1,0 +1,15 @@
+{
+  "name": "moufa-xingyun-avatar-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "给 Agent 接一个魔珐星云实时 3D 数字人前端的可跑示例",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
